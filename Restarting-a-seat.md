@@ -1,6 +1,6 @@
 # Restarting a seat
 
-*Describes `robot-council/cli` v0.4.12 and `robot-council/core` `main` as of 2026-09-25.*
+*Describes `robot-council/cli` v0.4.24 and `robot-council/core` `main` as of 2026-09-25.*
 
 ## A restart is a new fleet session
 
@@ -33,6 +33,8 @@ One report ([#242](https://github.com/robot-council/cli/issues/242#issuecomment-
 
 Until this is measured with the old copy confirmed closed, treat a resumed conversation as needing to **`join` again**, and confirm with `presence_heartbeat` which session it is on.
 
-## Two bridges on one identity share a sink
+## Two bridges in one checkout share a sink
 
-The sink is keyed by service, harness and project, so two running bridges with the same three share one file. An exiting bridge clears its fleet events, and with them its live sibling's ([#228](https://github.com/robot-council/cli/issues/228)); the sibling also stops repeating its notice early ([#231](https://github.com/robot-council/cli/pull/231)). The "two copies running" trap above is exactly this case.
+The sink is keyed by service, harness and project, and, when no project is named, by the checkout the session was launched in (v0.4.23, [#299](https://github.com/robot-council/cli/issues/299)). Before v0.4.23, every session launched from one user-level configuration shared one sink, whatever checkout it was in. Now two running bridges share a file only when they were launched in the same checkout, or given the same `--project`. An exiting bridge clears its fleet events, and with them its live sibling's ([#228](https://github.com/robot-council/cli/issues/228)); the sibling also stops repeating its notice early ([#231](https://github.com/robot-council/cli/pull/231)). The "two copies running" trap above is exactly this case, since both copies run in the conversation's own project directory.
+
+**Resuming from a different folder changes the sink.** A bridge started in another checkout reads and writes that checkout's sink, so events already waiting for the old one stay there. Resume from the conversation's own project directory, as above.

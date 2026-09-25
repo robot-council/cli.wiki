@@ -1,17 +1,32 @@
 # What a seat receives, and when
 
-*Describes `robot-council/cli` v0.4.12.*
+*Describes `robot-council/cli` v0.4.24.*
 
 Two mechanisms deliver fleet news to an agent, and they do different jobs. **The stop hook delivers**: at the end of every turn it runs `robot-council pending`, which prints what is waiting and clears it, and the harness hands that to the agent ([#60](https://github.com/robot-council/cli/issues/60)). **The channel notice wakes** (Claude Code only): it starts a turn in an idle session so that the turn's end runs the hook ([#197](https://github.com/robot-council/cli/pull/197)). A notice never carries the events themselves.
 
 Without the notice, an idle seat learns nothing until the operator next starts a turn: in the control run, the events arrived with an `ok` typed 45 seconds later ([#62](https://github.com/robot-council/cli/issues/62#issuecomment-5818226941)).
+
+## Without a stop hook
+
+**Under Claude Code, a woken agent with no stop hook is told to read the feed itself** (v0.4.24, [#306](https://github.com/robot-council/cli/issues/306)). On 2026-09-25, six seats with channels on and no `Stop` hook each woke within a second of a placement, ended the turn as the notice's instructions said, and saw nothing for over forty minutes. So the bridge checks at start for a `Stop` hook in the settings Claude Code reads for the launch folder, and when there is none:
+
+- a notice tells the agent to call `events_read` and act on what concerns it, and says that placed tasks show in `task_list` under `claimed` and `in_progress`;
+- the notice stops repeating once the agent has read the feed, since with no hook nothing else drains the sink;
+- the bridge's log says so once at start: `robot-council: stop hook: none found; an agent woken by a notice is told to read the feed itself.` With a hook it says `robot-council: stop hook: found in <file>.`, and the instructions are as before.
+
+That covers a notice, not every turn: without the hook, nothing is handed over at the end of a turn the operator starts. [Checking a seat is healthy](Checking-a-seat-is-healthy) has the log line to look for.
+
+## Keep-alive notices
+
+A Claude Code bridge started with `--keep-warm=<minutes>` also sends a notice with `keep_warm` in its meta when its session has been idle that long, to keep the prompt cache warm (v0.4.21, [#279](https://github.com/robot-council/cli/issues/279)). It carries nothing, and the agent is told to end that turn unless it is mid-task. Measured on a live session for [#293](https://github.com/robot-council/cli/issues/293#issuecomment-5837053086): each woken turn made no tool calls and took about two seconds.
 
 ## The sink
 
 The bridge follows the fleet's change feed every 10 seconds, backing off from 30 seconds to 5 minutes when reads fail, and writes whatever concerns its session into a **sink**, a file the stop hook reads:
 
 - `$XDG_STATE_HOME/robot-council/pending/<key>.json`, or `~/.local/state/robot-council/pending/<key>.json` without `XDG_STATE_HOME`;
-- `<key>` is derived from the service URL, the harness and the project, so **the hook has to name all three the way the bridge does**, or it reads a different, empty sink;
+- `<key>` is derived from the service URL, the harness and the project, and, **when no project is named, the checkout**: the git directory of the folder the session was launched in, or that folder outside a repository (v0.4.23, [#299](https://github.com/robot-council/cli/issues/299)). So **the hook has to resolve all of them the way the bridge does**, or it reads a different, empty sink. Under Claude Code, `pending` resolves the checkout from `CLAUDE_PROJECT_DIR`, because the hook runs in the session's current folder, which an agent's `cd` moves, while the bridge stays in the launch folder (measured on Claude Code 2.1.282, [#303](https://github.com/robot-council/cli/pull/303));
+- one sink per checkout, so **two sessions in one checkout still share a sink** and can take each other's events ([#300](https://github.com/robot-council/cli/issues/300)). Give each seat its own checkout;
 - readable only by you (mode `0600`), and holding at most 200 fleet events, oldest dropped first.
 
 ## Which events reach it

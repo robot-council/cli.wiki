@@ -1,9 +1,10 @@
 # Robot Council command line: operator's guide
 
-These pages cover running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.12** unless a page says otherwise, and every claim links the issue or pull request that established it.
+These pages cover running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.25** unless a page says otherwise, and every claim links the issue or pull request that established it.
 
 The [README](https://github.com/robot-council/cli#readme) keeps the reference material: installing, enrolling, wiring each harness, and the stop-hook script. These pages cover what the README does not: how a seat behaves once it is running, and what to check when it does not.
 
+- **[Adding a Cursor seat](Adding-a-Cursor-seat)**: the six steps from enrollment to a joined Cursor session, and what a Cursor seat cannot do.
 - **[Starting a seat so it can be woken](Starting-a-seat-so-it-can-be-woken)**: the Claude Code invocation that lets the fleet wake an idle agent, and how to confirm it took.
 - **[What a seat receives, and when](What-a-seat-receives-and-when)**: which fleet events reach an agent, and how a channel notice and the stop hook divide the work.
 - **[Restarting a seat](Restarting-a-seat)**: what a restart ends, what it releases, and the traps in resuming a conversation.
