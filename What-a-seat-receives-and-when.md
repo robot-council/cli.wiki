@@ -1,6 +1,6 @@
 # What a seat receives, and when
 
-*Describes `robot-council/cli` v0.4.24.*
+*Describes `robot-council/cli` v0.4.27.*
 
 Two mechanisms deliver fleet news to an agent, and they do different jobs. **The stop hook delivers**: at the end of every turn it runs `robot-council pending`, which prints what is waiting and clears it, and the harness hands that to the agent ([#60](https://github.com/robot-council/cli/issues/60)). **The channel notice wakes** (Claude Code only): it starts a turn in an idle session so that the turn's end runs the hook ([#197](https://github.com/robot-council/cli/pull/197)). A notice never carries the events themselves.
 
@@ -40,7 +40,7 @@ Decided on [#112](https://github.com/robot-council/cli/issues/112#issuecomment-5
 - **This session marked `stale`** by the presence sweep ([#158](https://github.com/robot-council/cli/pull/158)).
 - **For a session holding `coordinator:direct`**, also the fleet's activity: other sessions going stale, gone or resumed, role changes and role requests, every `task.*` transition, and lock activity ([#115](https://github.com/robot-council/cli/issues/115), [#148](https://github.com/robot-council/cli/issues/148), [#159](https://github.com/robot-council/cli/pull/159)).
 
-**Never:** narration, and anything this session caused itself. A session also never reads its **own** `session.gone`, because core deletes its tokens in the same step ([#175](https://github.com/robot-council/cli/issues/175)); see below for how it learns that instead.
+**Never:** narration, unless it is addressed to this session through `meta.to` or a task it holds in `meta.to_tasks`, which is how a coordinator answers a seat ([#313](https://github.com/robot-council/cli/issues/313)); and anything this session caused itself. A session also never reads its **own** `session.gone`, because core deletes its tokens in the same step ([#175](https://github.com/robot-council/cli/issues/175)); see below for how it learns that instead.
 
 **Without a session in the `coordinator` role, no directive can be posted.** A directive needs `coordinator:direct`, which comes with that role, given to a running session from the fleet's administration page. Lock takeovers, and this session's own `stale` marking, still arrive without one. When a session joins a fleet where nobody holds the role, the bridge says so once on stderr ([#113](https://github.com/robot-council/cli/issues/113)). An empty sink and a fleet with nothing to say look identical.
 
