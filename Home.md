@@ -4,6 +4,13 @@ These pages cover running a fleet **seat**: an agent harness (Claude Code, Curso
 
 The [README](https://github.com/robot-council/cli#readme) keeps the reference material: installing, enrolling, wiring each harness, and the stop-hook script. These pages cover what the README does not: how a seat behaves once it is running, and what to check when it does not.
 
+## Setting up
+
+- **[Installing and upgrading](Installing-and-upgrading)**: the side-by-side install behind a launcher, `robot-council upgrade`, moving from a single-directory install, and why not `composer global require`.
+- **[Creating a fleet and enrolling a machine](Creating-a-fleet-and-enrolling-a-machine)**: `robot-council new`, enrolling a harness on a machine, and the secrets the service needs.
+
+## Running a seat
+
 - **[Adding a Cursor seat](Adding-a-Cursor-seat)**: the six steps from enrollment to a joined Cursor session, and what a Cursor seat cannot do.
 - **[Starting a seat so it can be woken](Starting-a-seat-so-it-can-be-woken)**: the Claude Code invocation that lets the fleet wake an idle agent, and how to confirm it took.
 - **[What a seat receives, and when](What-a-seat-receives-and-when)**: which fleet events reach an agent, and how a channel notice and the stop hook divide the work.
