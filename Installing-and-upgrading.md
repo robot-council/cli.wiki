@@ -6,6 +6,8 @@
 
 - PHP 8.4 or later
 
+**`exec: php: not found` means there is no `php` on this `PATH`.** The shim ends in `exec php`, so without one every command fails with `.../robot-council/bin/robot-council: line 12: exec: php: not found`. Where it was seen, Laravel Herd's `bin/php` was a symlink to a `php84` that no longer existed, until PHP 8.4 was reinstalled from Herd's settings ([#319](https://github.com/robot-council/cli/issues/319)). A harness can also hand its processes a different `PATH` from your shell; [Cursor](Wiring-the-bridge-into-a-harness#cursor) is the case recorded so far.
+
 ## Installing
 
 Install it into a directory of its own, as **versions side by side behind a launcher**, so upgrading never replaces a file a running bridge holds ([#280](https://github.com/robot-council/cli/issues/280)):
@@ -25,6 +27,8 @@ Remove-Item -Recurse -Force "$HOME\.robot-council-setup"
 ```
 
 That installs the newest release under `~/.local/robot-council/versions/<version>/`, and puts the launcher in `~/.local/robot-council/bin`. Put that directory on your `PATH`, and `robot-council` is available everywhere, which is what [wiring the bridge into a harness](Wiring-the-bridge-into-a-harness) assumes. The launcher starts the newest installed version each time a process starts.
+
+**Put the launcher's `bin` ahead of `~/.composer/vendor/bin` on `PATH`** if the machine ever had a `composer global require robot-council/cli` install, or the old copy answers first and nothing says so ([#319](https://github.com/robot-council/cli/issues/319)). Where this was found, both copies were the same version, so `robot-council --version` could not tell them apart, and a background `claude -p` started its bridge from the old copy. In `~/.zshrc`, put the launcher's export after the Composer one, since each line prepends. Check with `which -a robot-council`: the first line should end in `.local/robot-council/bin/robot-council`. Once no session runs the old copy, remove it with `composer global remove robot-council/cli`. On that machine the running seats were untouched, and a fresh shell found only the launcher.
 
 **On Windows, point a harness at the launcher through `php`**: `command` is `php`, and `args` start with the absolute path to `~\.local\robot-council\bin\robot-council.php`, then `mcp`. A harness that starts processes without a shell cannot run the `.cmd` shim. **Never point it at a file under `versions\`**: the harness would go on starting that one version, and fail to start at all once an upgrade has removed it.
 
@@ -48,7 +52,7 @@ robot-council upgrade
 
 Earlier instructions installed with `composer require robot-council/cli` into one directory, and upgraded with `composer update` in place. **On Windows, upgrading that way while any bridge is running breaks the install partway**: Windows will not delete a file a running process holds open, so Composer removes the old package, fails on the one locked file, and leaves `vendor/bin/robot-council` answering `Permission denied`. macOS and Linux allow it, which is why the same command looked safe there.
 
-To move to the versioned layout, run the three commands above with `--root` naming your existing install directory, then point `PATH` at its `bin`, in place of `vendor/bin`. The old files are not touched, so it is safe with bridges running; remove the old `vendor/` once no session is using it.
+To move to the versioned layout, run the three commands above with `--root` naming your existing install directory, then point `PATH` at its `bin`, in place of `vendor/bin`, and ahead of any `~/.composer/vendor/bin`, as [installing](#installing) describes. The old files are not touched, so it is safe with bridges running; remove the old `vendor/` once no session is using it.
 
 **To recover an install already broken the old way:** close every session on the machine that runs a bridge from it, including the one that ran the upgrade, whose own bridge holds the lock too. Confirm no `php` process is still running `robot-council mcp`. Then, from a plain terminal, run `composer install -d <install directory>` -- the lock file already names the version you asked for -- check `robot-council --version`, and relaunch the sessions. Then move to the versioned layout, so it does not happen again.
 

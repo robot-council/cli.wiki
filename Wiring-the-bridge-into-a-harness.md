@@ -90,7 +90,9 @@ The bridge this launches joins the fleet only when an agent calls `join`; add `"
 
 ## Solo
 
-**Not run, and nothing about it was checked.** Solo is not installed on the machine this was written on. The expectation recorded in [#6](https://github.com/robot-council/cli/issues/6) is that it is configured through whichever harness it launches, which would make the Claude Code section above the whole of it — but that is an expectation, not a measurement, and no Solo documentation was read to support it.
+**Run once, in one shape: `claude` typed in a Solo terminal** ([#319](https://github.com/robot-council/cli/issues/319)). Measured 2026-09-25 on macOS 27.2, Solo 0.10.1 and Claude Code 2.1.283, with `robot-council` v0.4.27 against a live fleet. Two seats, each in its own checkout, were each started from a Solo terminal with `claude --dangerously-load-development-channels server:robot-council`. The bridge was registered with the [Claude Code](#claude-code) section's `claude mcp add -s user` command, and the stop hook was installed in `~/.claude/settings.json`. For each seat, that checkout's MCP log recorded `robot-council: stop hook: found in /Users/<user>/.claude/settings.json.`, `Channel notifications registered`, and a `join` call that completed and changed the tool list. Each `claude` process had its own checkout as its working directory and its own bridge child. So for this shape the expectation recorded in [#6](https://github.com/robot-council/cli/issues/6) held: the Claude Code section is the whole of it.
+
+**Not measured:** a channel notice actually waking a seat launched this way, since no session held `coordinator` and nothing was sent; and Solo's own agent launcher, which was not run. No Solo documentation was read.
 
 ## When the bridge refuses
 
