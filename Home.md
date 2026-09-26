@@ -8,6 +8,8 @@ The [README](https://github.com/robot-council/cli#readme) keeps the reference ma
 
 - **[Installing and upgrading](Installing-and-upgrading)**: the side-by-side install behind a launcher, `robot-council upgrade`, moving from a single-directory install, and why not `composer global require`.
 - **[Creating a fleet and enrolling a machine](Creating-a-fleet-and-enrolling-a-machine)**: `robot-council new`, enrolling a harness on a machine, and the secrets the service needs.
+- **[Wiring the bridge into a harness](Wiring-the-bridge-into-a-harness)**: the MCP configuration for Claude Code, Cursor, Codex and Solo, and what the bridge refuses.
+- **[Joining the fleet and naming a project](Joining-the-fleet-and-naming-a-project)**: `join` and `--auto-join`, roles, `--capacity`, and how a session names its repository and work location.
 
 ## Running a seat
 
