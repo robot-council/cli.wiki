@@ -10,6 +10,8 @@ The [README](https://github.com/robot-council/cli#readme) keeps the reference ma
 - **[Creating a fleet and enrolling a machine](Creating-a-fleet-and-enrolling-a-machine)**: `robot-council new`, enrolling a harness on a machine, and the secrets the service needs.
 - **[Wiring the bridge into a harness](Wiring-the-bridge-into-a-harness)**: the MCP configuration for Claude Code, Cursor, Codex and Solo, and what the bridge refuses.
 - **[Joining the fleet and naming a project](Joining-the-fleet-and-naming-a-project)**: `join` and `--auto-join`, roles, `--capacity`, and how a session names its repository and work location.
+- **[The stop hook](The-stop-hook)**: handing fleet events to an agent at a turn boundary, the script every harness runs, and the Codex and Solo arrangements.
+- **[Keeping an idle session warm](Keeping-an-idle-session-warm)**: `--keep-warm` and `--keep-warm-for` under Claude Code, and what counts as activity.
 
 ## Running a seat
 
