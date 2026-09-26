@@ -26,6 +26,7 @@ Starting with the flag shows a full-screen development warning, answered by choo
 - **`robot-council/cli` v0.4.2 or later.** The wake-up arrived in v0.4.0 ([#197](https://github.com/robot-council/cli/pull/197)) and repeats in v0.4.1 ([#231](https://github.com/robot-council/cli/pull/231)), but every install from Packagist before v0.4.2 failed its first HTTP request, so the bridge could not join ([#237](https://github.com/robot-council/cli/issues/237), [#240](https://github.com/robot-council/cli/pull/240)).
 - **The bridge knows it is serving Claude Code.** It declares the channel only when the harness resolves to `claude`, from `--harness`, then `ROBOT_COUNCIL_HARNESS`, then detection.
 - **The seat has joined the fleet.** Notices come from what the bridge's feed follower delivers, and the follower exists only after the agent calls `join` ([#127](https://github.com/robot-council/cli/issues/127)).
+- **One seat per checkout.** Two sessions started in one checkout share one fleet-event sink, so either one's stop hook can take the other's events ([#299](https://github.com/robot-council/cli/issues/299), decided on [#300](https://github.com/robot-council/cli/issues/300)). Start each seat in a worktree of its own. A bridge started where another is already running says so on stderr and tells its agent, but keeps running ([#320](https://github.com/robot-council/cli/issues/320)).
 
 ## Confirming it took
 

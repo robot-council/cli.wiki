@@ -1,6 +1,6 @@
 # Robot Council command line: operator's guide
 
-These pages cover running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.27** unless a page says otherwise, and every claim links the issue or pull request that established it.
+These pages cover running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.28** unless a page says otherwise, and every claim links the issue or pull request that established it.
 
 The [README](https://github.com/robot-council/cli#readme) keeps the reference material: installing, enrolling, wiring each harness, and the stop-hook script. These pages cover what the README does not: how a seat behaves once it is running, and what to check when it does not.
 

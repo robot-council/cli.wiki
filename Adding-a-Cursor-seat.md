@@ -1,6 +1,6 @@
 # Adding a Cursor seat
 
-*Describes `robot-council/cli` v0.4.24, and one Cursor seat added on macOS on 2026-09-25 ([#308](https://github.com/robot-council/cli/issues/308)).*
+*Describes `robot-council/cli` v0.4.28, and one Cursor seat added on macOS on 2026-09-25 ([#308](https://github.com/robot-council/cli/issues/308)).*
 
 A Cursor seat takes six steps. Each block lives in the README, so this page gives the order and links to the block rather than copying it.
 
@@ -12,7 +12,7 @@ A Cursor seat takes six steps. Each block lives in the README, so this page give
 2. **Add the bridge to the global `~/.cursor/mcp.json`,** with `ROBOT_COUNCIL_HARNESS` set to `cursor` in its `env` ([Wiring the bridge into a harness: Cursor](https://github.com/robot-council/cli#cursor)). Naming the harness matters more for Cursor than for Claude Code, because whether the editor exports the variable detection reads has not been measured.
 3. **Make a Cursor copy of the stop-hook script,** with `ROBOT_COUNCIL_HARNESS=cursor` in it ([The script every harness runs](https://github.com/robot-council/cli#the-script-every-harness-runs)). A copy set to `claude` reads the Claude Code sink and reports a quiet fleet.
 4. **Point `~/.cursor/hooks.json` at that copy,** with `loop_limit` set ([Handing fleet events to an agent: Cursor](https://github.com/robot-council/cli#cursor-1)). Cursor's payload has no `stop_hook_active`, so the script delivers on every continuation, and `loop_limit` is what bounds it. On Windows the entry names a `.cmd` shim that runs Git Bash on the script.
-5. **Open a checkout no other seat uses.** The sink is keyed by checkout when no project is named (v0.4.23, [#299](https://github.com/robot-council/cli/issues/299)), so two seats in one checkout share a sink and can take each other's events ([#300](https://github.com/robot-council/cli/issues/300)). Whether a Cursor hook runs in the checkout's own folder is unmeasured, and the sink key depends on it.
+5. **Treat one Cursor application as one seat.** Cursor runs one bridge for the whole application, whatever windows and chats are open, in the home folder, and runs its stop hook in `~/.cursor` (measured on Cursor 3.17.19, [#327](https://github.com/robot-council/cli/issues/327)). So a Cursor seat is the application, not a chat: it joins as one fleet session, and its sink is keyed without a checkout (v0.4.28). **Use v0.4.28 or later:** from v0.4.23 until then, the hook and the bridge computed different sinks, and a Cursor seat received nothing.
 6. **Ask the agent to join the fleet,** then run the checks on [Checking a seat is healthy](Checking-a-seat-is-healthy). The `channel` and `stop hook found` rows there are Claude Code only.
 
 **If `php` comes from a user-level install on macOS**, such as Laravel Herd, a Cursor launched from the Dock may not inherit it on its `PATH`. The README's [Cursor wiring section](https://github.com/robot-council/cli#cursor) has the precaution. Whether it is needed is unmeasured.
