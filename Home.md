@@ -12,6 +12,7 @@ The [README](https://github.com/robot-council/cli#readme) keeps the reference ma
 - **[Joining the fleet and naming a project](Joining-the-fleet-and-naming-a-project)**: `join` and `--auto-join`, roles, `--capacity`, and how a session names its repository and work location.
 - **[The stop hook](The-stop-hook)**: handing fleet events to an agent at a turn boundary, the script every harness runs, and the Codex and Solo arrangements.
 - **[Keeping an idle session warm](Keeping-an-idle-session-warm)**: `--keep-warm` and `--keep-warm-for` under Claude Code, and what counts as activity.
+- **[The stop hook under Claude Code](The-stop-hook-under-Claude-Code)** and **[under Cursor](The-stop-hook-under-Cursor)**: each harness's hook configuration, and the measurements behind it.
 
 ## Running a seat
 
