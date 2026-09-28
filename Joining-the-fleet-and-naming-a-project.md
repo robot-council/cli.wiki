@@ -1,6 +1,6 @@
 # Joining the fleet and naming a project
 
-*Describes `robot-council/cli` v0.4.27.*
+*Describes `robot-council/cli` v0.4.30.*
 
 ## Joining the fleet
 
@@ -37,6 +37,8 @@ Name them when the default is wrong, which is three cases and no others:
 **To join every time a checkout launches**, add `--auto-join` after `mcp`, and `--role=<role>` beside it to ask for a role; that role is still only a request. The outcome of an automatic join goes to stderr, prefixed `robot-council:`.
 
 **A session that runs parallel work through subagents can declare a capacity**: how many tasks it will hold at once ([#302](https://github.com/robot-council/cli/issues/302)). Pass `capacity` to the `join` tool, or `--capacity=<n>` beside `--auto-join`. Omitted, the fleet holds a session to one task at a time. The fleet caps a declared capacity at the seat's limit, which the developer sets in the fleet's seat settings, and at 16. The join result says what is in effect, and says so plainly when the cap lowered it. A value that is not a whole number of 1 or more is refused before any request: from the `join` tool with an error, and from `--capacity` by not joining automatically. It needs `robot-council/core` v0.7.0 or later; an older fleet ignores it, and the join result says it reported none.
+
+**A seat's cap raised or lowered after the join reaches the agent** (v0.4.30, [#324](https://github.com/robot-council/cli/issues/324)). The fleet applies a new cap to running sessions without a restart, and the join result said the capacity only once. So the bridge reads the session's capacity every five minutes, and when it differs from what the agent was last told, it leaves an entry in the sink naming the old and new values. The stop hook delivers that entry at the end of a turn, and a Claude Code seat is woken for it with a channel notice. Two changes before the agent reads the first reach it as one, from the value it last saw.
 
 **The agent reports the branch a task is built on, once that branch exists** ([#238](https://github.com/robot-council/cli/issues/238)). Taking up a placed task is the agent's own `task_start`, which moves it to `in_progress`. The branch comes later: a lane usually creates it after starting, so the fleet's `task_branch` tool takes it then, from the session holding the task. The agent calls it with what `git branch --show-current` prints in the checkout it is working in, and does not call it from a detached `HEAD`, where that prints nothing. The bridge does not fill the branch in itself: it runs where the harness launched it, which is not the agent's checkout once the agent works in a worktree. `task_branch` exists on a service that includes [`robot-council/core#333`](https://github.com/robot-council/core/issues/333).
 
