@@ -1,8 +1,8 @@
 # Robot Council command line
 
-These pages cover setting up and running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.31** unless a page says otherwise, and every claim links the issue or pull request that established it.
+These pages cover setting up and running a fleet **seat**: an agent harness (Claude Code, Cursor or Codex) wired to the `robot-council` bridge, enrolled, and joined to a Robot Council fleet. They describe **`robot-council/cli` v0.4.32** unless a page says otherwise, and every claim links the issue or pull request that established it.
 
-**This wiki is the source of truth for the command line's documentation** ([#318](https://github.com/robot-council/cli/issues/318)): setting a machine up, wiring each harness, the stop hook, and running a seat once it is set up. The [README](https://github.com/robot-council/cli#readme) is an overview that links here. What a test has to read stays in the repository: the stop-hook script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.31/resources/stop-hook/robot-council-stop-hook), and [The stop hook](The-stop-hook) links it at a tag.
+**This wiki is the source of truth for the command line's documentation** ([#318](https://github.com/robot-council/cli/issues/318)): setting a machine up, wiring each harness, the stop hook, and running a seat once it is set up. The [README](https://github.com/robot-council/cli#readme) is an overview that links here. What a test has to read stays in the repository: the stop-hook script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.32/resources/stop-hook/robot-council-stop-hook), and [The stop hook](The-stop-hook) links it at a tag.
 
 ## Setting up
 

@@ -1,6 +1,6 @@
 # The stop hook: handing fleet events to an agent at a turn boundary
 
-*Describes `robot-council/cli` v0.4.31.*
+*Describes `robot-council/cli` v0.4.32.*
 
 ## Handing fleet events to an agent at a turn boundary
 
@@ -14,7 +14,9 @@ directive or the handed-back task instead.
 does not take the events with it: they are printed again at the next turn end. The cost is an
 occasional duplicate, when a hook dies after printing and before the mark. Nothing in a repeated
 event marks it as a repeat, so **an agent treats a directive as a request to reach a state**, and
-checks whether that state already holds before acting on it. The script at v0.4.31 also
+checks whether that state already holds before acting on it.
+
+**A sink that cannot be read is not a quiet fleet** (v0.4.32, [#345](https://github.com/robot-council/cli/issues/345)). `pending` exits `3`, with the reason on stderr, when the sink exists and could not be read: a checkout whose git directory would not resolve, a lock not obtained within two seconds, or contents that do not parse. It marks and removes nothing, so the events wait for the next turn end. The script at v0.4.32 turns that exit into an answer telling the agent the events could not be read, instead of ending the turn as though nothing were waiting. Every other failure, such as no `robot-council` on the hook's `PATH` or no service named, still fails open, as before. The script at v0.4.31 also
 lets `pending --format` print the whole answer, so no second process stands between the mark and the
 harness. **Replace an older copy of the script when upgrading.** An older copy still works, with the
 wider window. The script at v0.4.31 needs cli v0.4.31 or later.
@@ -84,11 +86,11 @@ whoever sends.
 One script serves all three harnesses. Fill in the two values at the top and give the path to
 whichever configuration matches the harness: [Claude Code](The-stop-hook-under-Claude-Code), [Cursor](The-stop-hook-under-Cursor), or [Codex](#codex) below.
 
-The script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.31/resources/stop-hook/robot-council-stop-hook), committed and tested by `tests/Feature/StopHookScriptTest.php` rather than printed here, so the copy you download is the copy the suite runs ([#318](https://github.com/robot-council/cli/issues/318)). Download it:
+The script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.32/resources/stop-hook/robot-council-stop-hook), committed and tested by `tests/Feature/StopHookScriptTest.php` rather than printed here, so the copy you download is the copy the suite runs ([#318](https://github.com/robot-council/cli/issues/318)). Download it:
 
 ```bash
 curl -fsSL -o ~/bin/robot-council-stop-hook \
-  https://raw.githubusercontent.com/robot-council/cli/v0.4.31/resources/stop-hook/robot-council-stop-hook
+  https://raw.githubusercontent.com/robot-council/cli/v0.4.32/resources/stop-hook/robot-council-stop-hook
 chmod +x ~/bin/robot-council-stop-hook
 ```
 
@@ -134,6 +136,8 @@ resolves the checkout from `CLAUDE_PROJECT_DIR` when it is set, and from its own
 The MCP server receives it too (an earlier note here said it did not; that probe was wrong, because
 Claude Code expands `${VAR}` in `.mcp.json` itself), and needs none, since it stays where it started.
 
+**Since v0.4.32 the hook reads the key the bridge recorded, rather than resolving it again** ([#346](https://github.com/robot-council/cli/issues/346)). The checkout comes from `git rev-parse`, allowed two seconds and three attempts, and a loaded machine can answer the bridge and time out for the hook, or the other way round. Either way the two sides land on different sinks. So a bridge resolves its key once, at start, and records it in the sink folder under a name made from the service, the harness and the launch folder, which the hook can find without asking `git`. The hook's `pending` reads that record and resolves on its own only when there is none. A bridge whose own lookup timed out records the folder-based key instead, and says so on stderr. A second bridge in a folder whose record belongs to a running bridge uses that record, and the seat warning above fires. A bridge removes its record when it exits. The record comes from a bridge started on v0.4.32 or later, and is read by a `pending` of that version: an older `pending` ignores it, and a bridge started before the upgrade writes none. A named project and Cursor have no checkout in their key, so they have no record.
+
 **Cursor's sink has no checkout in its key** ([#327](https://github.com/robot-council/cli/issues/327)).
 Measured on Cursor 3.17.19: Cursor runs one bridge for the whole application, in the home folder,
 and runs its stop hook in `~/.cursor`, so neither side can see the project, and from v0.4.23 to the
@@ -145,10 +149,7 @@ one sink per application is the right match. **Codex is unmeasured**, and keeps 
 events are not delivered again. They are the ones no session had read, often addressed to a session
 that has since ended.
 
-**The script fails open, on purpose and invisibly.** `|| exit 0` means a missing `robot-council`, an
-unset `ROBOT_COUNCIL_SERVICE`, or a harness it cannot name all end the turn normally rather than
-blocking it -- the right direction, because a broken hook must not trap an agent in a turn it cannot
-finish. The cost is that every one of those looks exactly like a fleet with nothing to say. That is
+**The script fails open, on purpose.** A missing `robot-council`, an unset `ROBOT_COUNCIL_SERVICE`, or a harness it cannot name all end the turn normally rather than blocking it -- the right direction, because a broken hook must not trap an agent in a turn it cannot finish. The one exception is an unreadable sink (exit `3`, above), which the agent is told about. Since v0.4.32 the script passes `pending`'s stderr on to the harness, which keeps it as the hook's log, so the reason is written somewhere. To the agent, though, every one of those failures still looks exactly like a fleet with nothing to say. That is
 what [the verification](The-stop-hook-under-Claude-Code#verifying-it-once-on-the-machine-it-is-installed-on) is for, and it is worth running once per machine rather than trusting the
 silence.
 
