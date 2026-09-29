@@ -12,6 +12,8 @@ claude --dangerously-load-development-channels server:robot-council
 
 `robot-council` is the MCP server's name as `claude mcp list` shows it, which is the name the README's `claude mcp add -s user robot-council … -- robot-council mcp` gives it. If you registered the bridge under another name, use that name. **A misspelled name is accepted silently**: `--dangerously-load-development-channels server:nosuchserver` exits `0` (measured on macOS with 2.1.236, and on Windows with 2.1.280, [#117](https://github.com/robot-council/cli/issues/117)).
 
+**The flag takes more than one value, so put anything else before it.** Each argument after the flag is read as another channel entry, so a starting prompt or `--resume <id>` placed after it is lost. Either end the list with another option, or write, for example, `claude "join the fleet" --dangerously-load-development-channels server:robot-council`. Measured on macOS with 2.1.283 under `claude -p`: with the prompt after the flag, the run fails with `Input must be provided either through stdin or as a prompt argument`, and with the prompt before it, the run answers ([#323](https://github.com/robot-council/cli/issues/323)).
+
 ## Why not plain `--channels`
 
 During the channels preview, `--channels` accepts only plugins on an Anthropic allowlist or on the organization's `allowedChannelPlugins`, and the bridge is on neither. The development flag skips that allowlist and nothing else ([#62](https://github.com/robot-council/cli/issues/62)). This is read from Claude Code's documentation (2026-09-22 and 2026-09-23), not measured.
