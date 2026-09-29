@@ -1,6 +1,6 @@
 # What a seat receives, and when
 
-*Describes `robot-council/cli` v0.4.28.*
+*Describes `robot-council/cli` v0.4.31.*
 
 Two mechanisms deliver fleet news to an agent, and they do different jobs. **The stop hook delivers**: at the end of every turn it runs `robot-council pending`, which prints what is waiting and clears it, and the harness hands that to the agent ([#60](https://github.com/robot-council/cli/issues/60)). **The channel notice wakes** (Claude Code only): it starts a turn in an idle session so that the turn's end runs the hook ([#197](https://github.com/robot-council/cli/pull/197)). A notice never carries the events themselves.
 
@@ -28,6 +28,8 @@ The bridge follows the fleet's change feed every 10 seconds, backing off from 30
 - `<key>` is derived from the service URL, the harness and the project, and, **when no project is named, the checkout**: the git directory of the folder the session was launched in, or that folder outside a repository (v0.4.23, [#299](https://github.com/robot-council/cli/issues/299)). So **the hook has to resolve all of them the way the bridge does**, or it reads a different, empty sink. Under Claude Code, `pending` resolves the checkout from `CLAUDE_PROJECT_DIR`, because the hook runs in the session's current folder, which an agent's `cd` moves, while the bridge stays in the launch folder (measured on Claude Code 2.1.282, [#303](https://github.com/robot-council/cli/pull/303)). **Under Cursor the key has no checkout** (v0.4.28, [#327](https://github.com/robot-council/cli/issues/327)): Cursor runs one bridge for the whole application, in the home folder, and runs its stop hook in `~/.cursor`, so neither side sees the project (measured on Cursor 3.17.19). From v0.4.23 until v0.4.28 the two keys differed, and a Cursor seat's hook read an empty sink;
 - one sink per checkout, so **two sessions in one checkout still share a sink** and can take each other's events ([#300](https://github.com/robot-council/cli/issues/300)). Give each seat its own checkout;
 - readable only by you (mode `0600`), and holding at most 200 fleet events, oldest dropped first.
+
+**Under Cursor, a reload rejoins as a new session** (v0.4.31, [#333](https://github.com/robot-council/cli/issues/333)). The bridge Cursor stops ends its session and clears the sink's fleet events, as any stop does, and the bridge that replaces it rejoins under the same application. The rejoined session holds none of the old one's tasks or locks, which the fleet released, and the agent is told at connect that it rejoined. The new bridge waits up to two seconds for the old one to let go of the sink's seat, so the old one's clearing cannot take the new session's first events.
 
 ## Which events reach it
 

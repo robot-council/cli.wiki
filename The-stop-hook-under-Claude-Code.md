@@ -1,6 +1,6 @@
 # The stop hook under Claude Code
 
-*Describes `robot-council/cli` v0.4.28.*
+*Describes `robot-council/cli` v0.4.31.*
 
 In `.claude/settings.json`, at project or user level:
 
@@ -105,6 +105,8 @@ The sink is emptied either way, and that is the whole problem. `robot-council pe
 read, so by the time the harness discards the hook's output the events are already gone. Nothing
 errors, nothing is logged, and every surface afterwards says the fleet had been quiet.
 
+**Since v0.4.31 a hook that dies no longer loses them** ([#341](https://github.com/robot-council/cli/issues/341)). `pending` marks the events it printed only once every byte of the answer reached the hook's stdout, and removes them at the next turn end. So a hook killed at its `timeout` -- observed on a machine at a load average near 99 -- prints them again at the next turn end, and an agent can occasionally see one twice. A hook whose output Claude Code *read and discarded*, as with the shapes above, still loses them: nothing on this side can see that.
+
 Top-level `{"decision":"block","reason":"..."}` is the shape that works, and it is what the script
 prints.
 
@@ -140,7 +142,7 @@ it never truncates and never writes. Until
 event the bridge appended in that window could be ordered behind older ones or, at the bound,
 dropped.
 
-Read `num_turns` and the sink together, because each failure looks like success on its own:
+Read `num_turns` and the sink together, because each failure looks like success on its own. From v0.4.31, read the sink with `robot-council pending --peek` rather than the file's size: delivered entries stay in the file, marked, until the next turn end.
 
 | `num_turns` | sink afterward | what happened |
 | --- | --- | --- |

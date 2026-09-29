@@ -1,6 +1,6 @@
 # The stop hook: handing fleet events to an agent at a turn boundary
 
-*Describes `robot-council/cli` v0.4.28.*
+*Describes `robot-council/cli` v0.4.31.*
 
 ## Handing fleet events to an agent at a turn boundary
 
@@ -8,6 +8,16 @@ The bridge follows the fleet's change feed while an agent works and leaves whate
 session in a sink. `robot-council pending` prints what is waiting and clears it, and a harness's
 **stop hook** is what calls it -- so the moment an agent would otherwise go idle, it picks up the
 directive or the handed-back task instead.
+
+**Since v0.4.31, delivery is at least once** ([#341](https://github.com/robot-council/cli/issues/341)).
+`pending` marks what it printed, and the next turn end removes it, so a hook killed at its timeout
+does not take the events with it: they are printed again at the next turn end. The cost is an
+occasional duplicate, when a hook dies after printing and before the mark. Nothing in a repeated
+event marks it as a repeat, so **an agent treats a directive as a request to reach a state**, and
+checks whether that state already holds before acting on it. The script at v0.4.31 also
+lets `pending --format` print the whole answer, so no second process stands between the mark and the
+harness. **Replace an older copy of the script when upgrading.** An older copy still works, with the
+wider window. The script at v0.4.31 needs cli v0.4.31 or later.
 
 **The hook delivers; it does not wake.** On its own it runs only when a turn ends, so an agent that
 stopped an hour ago stays stopped until something starts a turn. **In Claude Code, the bridge can
@@ -74,11 +84,11 @@ whoever sends.
 One script serves all three harnesses. Fill in the two values at the top and give the path to
 whichever configuration matches the harness: [Claude Code](The-stop-hook-under-Claude-Code), [Cursor](The-stop-hook-under-Cursor), or [Codex](#codex) below.
 
-The script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.28/resources/stop-hook/robot-council-stop-hook), committed and tested by `tests/Feature/StopHookScriptTest.php` rather than printed here, so the copy you download is the copy the suite runs ([#318](https://github.com/robot-council/cli/issues/318)). Download it:
+The script is [`resources/stop-hook/robot-council-stop-hook`](https://github.com/robot-council/cli/blob/v0.4.31/resources/stop-hook/robot-council-stop-hook), committed and tested by `tests/Feature/StopHookScriptTest.php` rather than printed here, so the copy you download is the copy the suite runs ([#318](https://github.com/robot-council/cli/issues/318)). Download it:
 
 ```bash
 curl -fsSL -o ~/bin/robot-council-stop-hook \
-  https://raw.githubusercontent.com/robot-council/cli/v0.4.28/resources/stop-hook/robot-council-stop-hook
+  https://raw.githubusercontent.com/robot-council/cli/v0.4.31/resources/stop-hook/robot-council-stop-hook
 chmod +x ~/bin/robot-council-stop-hook
 ```
 

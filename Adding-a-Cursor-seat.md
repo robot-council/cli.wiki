@@ -1,6 +1,6 @@
 # Adding a Cursor seat
 
-*Describes `robot-council/cli` v0.4.28, and one Cursor seat added on macOS on 2026-09-25 ([#308](https://github.com/robot-council/cli/issues/308)).*
+*Describes `robot-council/cli` v0.4.31, and one Cursor seat added on macOS on 2026-09-25 ([#308](https://github.com/robot-council/cli/issues/308)).*
 
 A Cursor seat takes six steps. Each block lives in the README, so this page gives the order and links to the block rather than copying it.
 
@@ -14,6 +14,8 @@ A Cursor seat takes six steps. Each block lives in the README, so this page give
 4. **Point `~/.cursor/hooks.json` at that copy,** with `loop_limit` set ([Handing fleet events to an agent: Cursor](https://github.com/robot-council/cli#cursor-1)). Cursor's payload has no `stop_hook_active`, so the script delivers on every continuation, and `loop_limit` is what bounds it. On Windows the entry names a `.cmd` shim that runs Git Bash on the script.
 5. **Treat one Cursor application as one seat.** Cursor runs one bridge for the whole application, whatever windows and chats are open, in the home folder, and runs its stop hook in `~/.cursor` (measured on Cursor 3.17.19, [#327](https://github.com/robot-council/cli/issues/327)). So a Cursor seat is the application, not a chat: it joins as one fleet session, and its sink is keyed without a checkout (v0.4.28). **Use v0.4.28 or later:** from v0.4.23 until then, the hook and the bridge computed different sinks, and a Cursor seat received nothing.
 6. **Ask the agent to join the fleet,** then run the checks on [Checking a seat is healthy](Checking-a-seat-is-healthy). The `channel` and `stop hook found` rows there are Claude Code only.
+
+**A Cursor reload no longer takes the seat off the fleet** (v0.4.31, [#333](https://github.com/robot-council/cli/issues/333)). Cursor restarts its MCP servers by itself, and every stop ends the fleet session. So a Cursor bridge records each join, with the process it runs under, `Cursor Helper: mcp-process`, by pid and start time. A bridge that Cursor starts in its place under the same process rejoins with what was recorded, and tells the agent at connect. After a quit and relaunch the process is a new one, so the new bridge joins nothing: it tells the agent the application was on the fleet, and how long ago, for a day after the join. The record is deleted when the fleet ends the session, as when an administrator removes the seat, and when the agent calls `leave` ([#336](https://github.com/robot-council/cli/issues/336)). This needs `ROBOT_COUNCIL_HARNESS=cursor` in `mcp.json` (step 2). A harness that is only detected as Cursor records nothing.
 
 **If `php` comes from a user-level install on macOS**, such as Laravel Herd, a Cursor launched from the Dock may not inherit it on its `PATH`. The README's [Cursor wiring section](https://github.com/robot-council/cli#cursor) has the precaution. Whether it is needed is unmeasured.
 
