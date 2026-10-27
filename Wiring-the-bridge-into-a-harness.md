@@ -47,6 +47,8 @@ Two controls ran beside it, because a health check that answers `Connected` for 
 
 If `robot-council` is not on your `PATH`, give the absolute path to the executable instead — and **quote it if it contains a space**, because the failure is silent. Measured on 2026-09-18 with the path `/Users/…/GitHub Repos/robot-council-cli/robot-council`: unquoted, `claude mcp add` exits 0 and prints `Added stdio MCP server … with command: <the whole path> mcp`, which reads as correct, while what it wrote was `"command": "/Users/…/GitHub"` with `"args": ["Repos/robot-council-cli/robot-council", "mcp"]`. The success message rejoins the split with spaces, so the only place the damage is visible is `~/.claude.json`.
 
+**On Windows, the bridge and the stop hook run in different environments**, and the stop hook is a separate setting from the server entry above. Claude Code started from PowerShell gives the bridge no `HOME`, while the hook runs under Git Bash, which sets one. The bridge falls back to `USERPROFILE` so that both resolve the same sink directory ([#364](https://github.com/robot-council/cli/pull/364)); if you set `XDG_STATE_HOME`, set it for both, in the Windows form. The hook's `command` has to name `bash.exe` and the script explicitly. [The stop hook under Claude Code](The-stop-hook-under-Claude-Code#on-windows) has the configuration and what was measured.
+
 ## Cursor
 
 ```json

@@ -82,6 +82,40 @@ is why `pending` prints who said it. Bound worth stating: those sessions had no 
 no project instructions, so they met the directive as a stranger's words rather than as fleet
 coordination. How an agent that *is* on the fleet weighs one has not been measured.
 
+## On Windows
+
+Measured on Windows 11 with Claude Code 2.1.284 and `robot-council/cli` v0.4.31 ([#268](https://github.com/robot-council/cli/issues/268)). Claude Code picks up a `hooks` change in `~/.claude/settings.json` without a restart: the hook fired at the next turn end. The repository's README carries the same four points under "The stop hook under Claude Code on Windows".
+
+**Name Git Bash and the script explicitly**, with forward slashes throughout:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/Git/bin/bash.exe\" \"C:/Users/<you>/bin/robot-council-stop-hook\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Which shell a bare `command` runs under on Windows was not measured, so a bare command is not a supported form there. The `~` and `/absolute/path` forms above were measured on macOS.
+
+**`robot-council` is usually not on Git Bash's `PATH`**, and the script calls it by name. Either put `~/.local/robot-council/bin` on that `PATH`, or edit your copy of the script to call `php` and `robot-council.php` by absolute path. A hook that cannot find it prints nothing, which reads exactly like a quiet fleet, so check this before concluding that nothing is waiting.
+
+**The bridge and the hook now agree on where the sink lives** ([#364](https://github.com/robot-council/cli/pull/364)). Windows does not set `HOME` for a bridge started from PowerShell, while Git Bash sets it for the hook, and the two used to resolve different directories: the bridge wrote under `%TEMP%\.local\state\robot-council\pending` and the hook read under the user folder. Events were never delivered, and the channel notice repeated because nothing drained the sink. With no `HOME`, the bridge now falls back to `USERPROFILE`. A test (`tests/Feature/SinkAcrossShellsTest.php`) has a bridge with no `HOME` write a sink and `robot-council pending`, run under Git Bash with an MSYS `HOME`, read it back; it does not run the hook script itself. **A sink an older bridge wrote under `%TEMP%\.local\state\robot-council\pending` is not read** and can be deleted.
+
+**`XDG_STATE_HOME`, if set for one of them, must be set for both**, because it wins over every other step. Write it in the Windows form the native PHP process reads (`C:\Users\<you>\.local\state`); the form Git Bash would give a shell variable was not measured.
+
+**A hook that was never configured looks the same as an undelivered one.** On one machine `~/.claude/settings.json` had no `hooks` entry at all, the bridge reported that it found no stop hook, and a checkout's sink held about 60 events going back more than 20 hours. Check that the entry exists before looking for a cause elsewhere.
+
 ## The shape that drains the sink and throws it away
 
 Claude Code's hook reference documents decision control through
