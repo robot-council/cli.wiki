@@ -82,13 +82,28 @@ If `robot-council` is not on the `PATH` Cursor inherits, point `command` at `php
 ```toml
 [mcp_servers.robot-council]
 command = "robot-council"
-args = ["mcp"]
+args = ["mcp", "--auto-join", "--role=build", "--repository=<owner/name>", "--work-location=<location>"]
 env = { ROBOT_COUNCIL_SERVICE = "https://your-fleet.example.com", ROBOT_COUNCIL_HARNESS = "codex" }
 ```
 
-The bridge this launches joins the fleet only when an agent calls `join`; add `"--auto-join"` to `args` to join at launch, as [joining the fleet](Joining-the-fleet-and-naming-a-project#joining-the-fleet) describes.
+**A Codex seat joins at launch, with `--auto-join`, and does not rely on its agent calling `join`.** The `--role`, `--repository` and `--work-location` flags are described under [joining the fleet](Joining-the-fleet-and-naming-a-project#joining-the-fleet).
 
-**Not run.** Codex is not installed on the machine this was written on, so nothing above launched a bridge. What *was* checked, on 2026-09-18, is the spelling: `command`, `args`, and `env` are the key names OpenAI's [configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference) gives under `mcp_servers.<id>`. That reference carries no combined example, so the arrangement of those keys into the block above is this project's, and the claim here is about three key names and the table they sit under, not about a working setup. Send a correction if it does not launch.
+**Run once, on 2026-10-30**: macOS 27.2 (arm64), `codex-cli 0.163.0`, a machine enrolled for Codex with `robot-council enroll --harness=codex` ([#373](https://github.com/robot-council/cli/issues/373), [#375](https://github.com/robot-council/cli/issues/375), `robot-council/fleet-kit#26`). Three results:
+
+- **`join` called by the agent: the session keeps only `join`.** Asked to call `leave` afterwards, it answered that the tool was not available. The bridge sends `notifications/tools/list_changed` after a join, and Codex does not appear to re-read the list (an inference, not a finding about Codex's code).
+- **`--auto-join` with `--role`: the fleet's tools are there from the first turn.** `/mcp` showed `robot-council: connected (32 tools)`, including `task_claim`, `events_narrate` and `leave`, and not `join`. The session called `leave`, and the result read `Left the fleet: session 822 ended`.
+- **`codex resume` of a conversation that had joined does not keep the session.** A resumed conversation starts a new bridge process, which has not joined and offers `join` alone. A resumed seat needs the same `--auto-join` arguments as a fresh one.
+
+Two behaviors of Codex to plan for:
+
+- **The model may not see the fleet's tools in its context.** Asked to list its robot-council tools, it answered that none were exposed, alongside 226 other tools. Told to call `leave` by name and to search for it if needed, it did. A seat's first prompt should name the fleet tools it needs.
+- **Each call needs Codex's per-tool approval** ("Allow the robot-council MCP server to run tool ...?") unless the operator chooses "Always allow".
+
+The arguments can also be given for one launch, without editing `config.toml`: `codex -c 'mcp_servers.robot-council.args=["mcp","--auto-join","--role=build","--repository=<owner/name>","--work-location=<location>"]' '<prompt>'`. Codex then prints `Running without the shared background server: command-line configuration overrides ... requires embedded mode.`, which the override causes and the bridge does not.
+
+**A machine enrolled only for another harness refused the Codex join** with `This machine is enrolled as ...`. Running `robot-council enroll --harness=codex` on that machine, and approving it in the browser, let the retried join succeed.
+
+**Not measured:** Windows or Linux, any Codex version but 0.163.0, and a channel-style wake, which Codex does not have ([Harness differences](Harness-differences)).
 
 ## Solo
 

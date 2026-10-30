@@ -24,4 +24,4 @@ The only harness the fleet can wake. Everything on [Starting a seat](Starting-a-
 
 ## Codex
 
-Wired and documented, never run: no machine this project is worked from has Codex installed. Its payload shape and whether it sends a byte-order mark are unmeasured.
+The bridge was run under Codex once, on 2026-10-30 (macOS 27.2, `codex-cli 0.163.0`). **A Codex session that calls `join` keeps only `join`**, so a Codex seat launches the bridge with `--auto-join`; a resumed conversation needs the same arguments. [Wiring the bridge into a harness](Wiring-the-bridge-into-a-harness#codex) has the measurements. The stop hook's payload shape and whether it sends a byte-order mark are still unmeasured.
