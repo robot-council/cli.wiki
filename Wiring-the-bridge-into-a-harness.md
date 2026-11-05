@@ -77,6 +77,20 @@ If `robot-council` is not on the `PATH` Cursor inherits, point `command` at `php
 
 **On macOS, the launcher needs `php` on that `PATH` too,** because the shim ends in `exec php`. Where `php` comes from a user-level install such as Laravel Herd (`~/Library/Application Support/Herd/bin`), a Cursor started from the Dock may not inherit the `PATH` your shell sets. The Cursor seat added on 2026-09-25 put `"PATH"` in this block's `env`, and set it in its stop-hook script, as a precaution ([#308](https://github.com/robot-council/cli/issues/308)). **Whether that was needed was not measured.** Pointing `command` at the absolute path to `php`, as on Windows, avoids the question.
 
+### One seat per repository, not per window
+
+A Cursor application can run **one fleet seat per repository**. It cannot run one per window: the bridge is never told which window or chat called it, so two windows of one repository share a seat. (Measured on Cursor 3.22.12 on macOS, [#355](https://github.com/robot-council/cli/issues/355); decided in [#356](https://github.com/robot-council/cli/issues/356).)
+
+The sink is keyed by the workspace folder. The bridge takes it from its working directory, which Cursor sets to the workspace folder for a project-level server. The stop hook takes it from `workspace_roots` in its stdin JSON (the first entry), and falls back to `CURSOR_PROJECT_DIR` when the payload is missing or empty. A hook script that reads stdin itself must hand the payload on to `pending` (`printf '%s' "$payload" | ... pending`); one that does not still works through `CURSOR_PROJECT_DIR`.
+
+To move a repository onto its own seat:
+
+1. Add a project-level `.cursor/mcp.json` in that repository with a `robot-council` entry: `"command": "${userHome}/.local/bin/robot-council"` and the existing `ROBOT_COUNCIL_SERVICE`, `ROBOT_COUNCIL_HARNESS` (`cursor`) and `PATH` values in `env`. Leave the service URL out of anything committed; this is a per-machine file.
+2. Remove the user-level `robot-council` entry from `~/.cursor/mcp.json`. Leaving it keeps one shared process and one session for every window.
+3. Restart Cursor. The same server name in every repository is fine: Cursor scopes the id and the process by folder.
+
+**Upgrading loses nothing.** A bridge still launched from the home folder (the user-level entry) keeps the sink it always had, and a Cursor stop hook drains that old shared sink along with the workspace's own. An event an older bridge left there is delivered to the first Cursor hook that runs after the upgrade, which may be another repository's chat.
+
 ## Codex
 
 ```toml
