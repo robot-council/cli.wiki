@@ -83,6 +83,8 @@ A Cursor application can run **one fleet seat per repository**. It cannot run on
 
 The sink is keyed by the workspace folder. The bridge takes it from its working directory, which Cursor sets to the workspace folder for a project-level server. The stop hook takes it from `workspace_roots` in its stdin JSON (the first entry), and falls back to `CURSOR_PROJECT_DIR` when the payload is missing or empty. A hook script that reads stdin itself must hand the payload on to `pending` (`printf '%s' "$payload" | ... pending`); one that does not still works through `CURSOR_PROJECT_DIR`.
 
+**A window with several folders is read by its first folder only.** The bridge cannot tell which folder a chat belongs to, so the hook uses the first entry of `workspace_roots` and leaves the other folders' sinks alone. A hook that finds neither a folder in its payload nor `CURSOR_PROJECT_DIR` prints `No workspace folder was found` to stderr (stdout and the exit code are unchanged) and reads no project-level bridge's events.
+
 To move a repository onto its own seat:
 
 1. Add a project-level `.cursor/mcp.json` in that repository with a `robot-council` entry: `"command": "${userHome}/.local/bin/robot-council"` and the existing `ROBOT_COUNCIL_SERVICE`, `ROBOT_COUNCIL_HARNESS` (`cursor`) and `PATH` values in `env`. Leave the service URL out of anything committed; this is a per-machine file.
