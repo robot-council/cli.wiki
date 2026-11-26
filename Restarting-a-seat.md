@@ -17,6 +17,23 @@ When the bridge stops on `SIGTERM` or `SIGINT`, it:
 
 **Where PHP has no `pcntl`** (PHP on Windows ships without it), the bridge cannot catch a signal, so a signal kills it before it ends its session, which the sweep then marks `stale` and `gone` on its thresholds (by default 5 and 30 minutes). A bridge whose harness closes its stdin still ends its session, signal or not. This is read from source and has not been measured.
 
+## Why a bridge stopped
+
+**Since v0.4.34, a bridge that ends leaves one line saying why, unless it is killed outright** ([#396](https://github.com/robot-council/cli/issues/396), [#400](https://github.com/robot-council/cli/issues/400), [#403](https://github.com/robot-council/cli/issues/403)). Before it, core recorded an ended session as `session.gone` with the reason `ended`, and nothing on the machine said why the bridge had stopped or which end of its loop ran. The file is `stops.jsonl`, in the folder the sinks live in: `$XDG_STATE_HOME/robot-council/stops.jsonl`, or `~/.local/state/robot-council/stops.jsonl` when that is not set (the home folder is `HOME`, then `USERPROFILE`, then the temp directory).
+
+Each line is one JSON object: `at` (UTC), `pid` and `reason`, plus whichever of `parent` (the parent process's pid), `session`, `version`, `reader`, `status`, `signal` and `exception` apply. The file keeps the newest 1,000 lines. **A line never holds an exception's message, a URL or a credential**: `exception` is a class name, and every text value is reduced to letters, digits and a few separators and cut at 120 characters.
+
+| `reason` | What happened | What else the line carries |
+| --- | --- | --- |
+| `stdin-closed` | The bridge's input ended. | `reader`: `exited-0` is the harness closing stdin, the ordinary case; another `exited-N` is the reader failing; `running` means the socket ended while the reader lived, which is unexpected. |
+| `session-gone` | A renewal was answered `409`: the fleet had marked the session gone. | `status` and `session`. |
+| `signal` | `SIGTERM` or `SIGINT` reached the process. | `signal`. Never recorded on Windows, where PHP has no signal handling. |
+| `unhandled-exception` | Something escaped the loop, or the setup before it. | `exception`. |
+| `start-failed` | The bridge returned before it could start: no service URL, or the stdin reader would not start. | `exception` for the reader; no `reader` and no `session`. |
+| `other` | The loop stopped and nothing said why. | |
+
+A bridge killed outright may leave no line at all, and so may one a Windows harness ends. When the line cannot be written, the bridge says why on stderr and carries on, and the exit code does not change.
+
 ## Resuming a conversation
 
 These traps were met restarting live seats on 2026-09-24 so their channel could be enabled ([#242](https://github.com/robot-council/cli/issues/242#issuecomment-5823278456), [#242](https://github.com/robot-council/cli/issues/242#issuecomment-5823463722)):
