@@ -1,6 +1,6 @@
 # The stop hook: handing fleet events to an agent at a turn boundary
 
-*Describes `robot-council/cli` v0.4.33.*
+*Describes `robot-council/cli` v0.4.34.*
 
 ## Handing fleet events to an agent at a turn boundary
 
